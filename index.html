@@ -301,22 +301,6 @@
 
         <div v-if="showSummaryModal" class="fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-6"><div class="bg-white w-full rounded-[35px] p-8 shadow-2xl"><h3 class="text-lg font-black text-center mb-6">今日主題</h3><input v-model="tempSummary" class="input-round text-center font-bold"><div class="flex gap-3 mt-8"><button @click="showSummaryModal = false" class="flex-1 py-4 bg-gray-50 text-gray-400 rounded-2xl font-bold">取消</button><button @click="saveSummary" class="flex-1 py-4 teal-theme text-white rounded-2xl font-black">儲存</button></div></div></div>
 
-        <div v-if="exportPreviewUrl" class="fixed inset-0 bg-black/75 z-[80] flex flex-col items-center justify-center p-5">
-            <div class="bg-white w-full max-w-sm rounded-[28px] p-4 shadow-2xl max-h-[85vh] flex flex-col">
-                <div class="flex justify-between items-center mb-3 px-1">
-                    <span class="text-xs font-black text-gray-700">今日行程圖片（可長按儲存或點下載）</span>
-                    <button @click="exportPreviewUrl = ''" class="text-gray-400 w-7 h-7 flex items-center justify-center"><i class="fas fa-times"></i></button>
-                </div>
-                <div class="overflow-y-auto flex-1 rounded-2xl bg-gray-50">
-                    <img :src="exportPreviewUrl" class="w-full h-auto block">
-                </div>
-                <div class="flex gap-3 mt-4">
-                    <a :href="exportPreviewUrl" :download="'Seoul_Day' + selectedDay + '.png'" class="flex-1 py-3 teal-theme text-white rounded-2xl font-black text-xs text-center">下載圖片</a>
-                    <button @click="exportPreviewUrl = ''" class="px-5 py-3 bg-gray-100 text-gray-500 rounded-2xl font-bold text-xs">關閉</button>
-                </div>
-            </div>
-        </div>
-
     </div>
 
     <script>
@@ -341,7 +325,7 @@
                     activeTab: 'itinerary', selectedDay: 1, chart: null,
                     showModal: false, showBillModal: false, showShopModal: false, showSummaryModal: false, showMemberModal: false, showNoteModal: false,
                     isEditing: false, isEditBill: false, isEditShop: false, isEditNote: false, editIndex: null, tempSummary: '', memberInput: '',
-                    isExporting: false, exportPreviewUrl: '',
+                    isExporting: false,
                     members: ['Bibi'], collapsed: { '食物': true, '購物': true, '美妝': true, '其他': true },
                     dateConfig: [{date: '11', day: '五'}, {date: '12', day: '六'}, {date: '13', day: '日'}, {date: '14', day: '一'}],
                     form: { time: '09:00', place: '', note: '', transitType: '', transitTime: '', transitUnit: 'm', stayTime: '', stayUnit: 'h', mapUrl: '' },
@@ -481,37 +465,50 @@
                     appElement.classList.add('export-mode');
 
                     this.$nextTick(() => {
-                        const captureWidth = appElement.offsetWidth || 375;
-                        const captureHeight = appElement.scrollHeight;
-                        html2canvas(appElement, {
-                            useCORS: true,
-                            allowTaint: true,
-                            backgroundColor: '#f4f6f8',
-                            scale: 1.5,
-                            width: captureWidth,
-                            height: captureHeight,
-                            windowWidth: captureWidth,
-                            windowHeight: captureHeight,
-                            scrollX: 0,
-                            scrollY: 0
-                        }).then(canvas => {
-                            const dataUrl = canvas.toDataURL('image/png');
-                            this.exportPreviewUrl = dataUrl;
-                            try {
-                                const link = document.createElement('a');
-                                link.download = `Seoul_Day${this.selectedDay}.png`;
-                                link.href = dataUrl;
-                                document.body.appendChild(link);
-                                link.click();
-                                document.body.removeChild(link);
-                            } catch (e) {}
-                        }).catch(() => {
-                            alert('匯出圖片失敗，請稍後再試一次');
-                        }).finally(() => {
-                            appElement.classList.remove('export-mode');
-                            this.isExporting = false;
-                            window.scrollTo(0, prevScrollY);
-                        });
+                        setTimeout(() => {
+                            const captureWidth = appElement.offsetWidth || 375;
+                            const captureHeight = appElement.scrollHeight;
+                            const fileName = `Seoul_Day${this.selectedDay}.png`;
+
+                            html2canvas(appElement, {
+                                useCORS: true,
+                                backgroundColor: '#f4f6f8',
+                                scale: 1.5,
+                                width: captureWidth,
+                                height: captureHeight,
+                                windowWidth: captureWidth,
+                                windowHeight: captureHeight,
+                                scrollX: 0,
+                                scrollY: 0
+                            }).then(canvas => {
+                                canvas.toBlob((blob) => {
+                                    if (!blob) {
+                                        const dataUrl = canvas.toDataURL('image/png');
+                                        const link = document.createElement('a');
+                                        link.href = dataUrl;
+                                        link.download = fileName;
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                        return;
+                                    }
+                                    const blobUrl = URL.createObjectURL(blob);
+                                    const link = document.createElement('a');
+                                    link.href = blobUrl;
+                                    link.download = fileName;
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+                                }, 'image/png');
+                            }).catch(() => {
+                                alert('匯出圖片失敗，請稍後再試一次');
+                            }).finally(() => {
+                                appElement.classList.remove('export-mode');
+                                this.isExporting = false;
+                                window.scrollTo(0, prevScrollY);
+                            });
+                        }, 80);
                     });
                 }
             }
