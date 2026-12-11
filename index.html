@@ -161,7 +161,7 @@
                                     <h4 class="font-bold text-gray-800 text-sm truncate pr-2">{{element.itemName}}</h4>
                                     <div class="text-right flex-shrink-0">
                                         <p class="font-black text-sm leading-none" :class="element.type === 'income' ? 'text-amber-600' : 'text-gray-700'">
-                                            <span class="text-[10px] mr-0.5 opacity-50">{{element.method === '刷卡' ? '💳' : '💰'}}</span>
+                                            <span class="text-[10px] mr-0.5 opacity-50">{{element.type === 'income' ? '💰' : (element.method === '刷卡' ? '💳' : '💰')}}</span>
                                             {{element.type === 'income' ? '+' : '-'}} ₩{{Number(element.amount).toLocaleString()}}
                                         </p>
                                         <p class="text-[10px] text-gray-400 font-bold mt-0.5">NT$ {{Math.round(element.amount * rate).toLocaleString()}}</p>
