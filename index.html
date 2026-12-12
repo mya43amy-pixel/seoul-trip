@@ -148,7 +148,7 @@
 
                 <div class="flex justify-end px-2"><button @click="manageMembers" class="text-[10px] teal-text font-bold"><i class="fas fa-users-cog mr-1"></i>旅伴成員</button></div>
                 
-                <draggable v-model="bills" item-key="index" handle=".bill-drag-handle" @end="sync" class="space-y-2">
+                <draggable v-model="bills" item-key="index" handle=".bill-drag-handle" :delay="400" :touch-start-threshold="12" @end="sync" class="space-y-2">
                     <template #item="{element, index}">
                         <div @click="editBill(index)" class="bill-card bg-white border border-gray-50 shadow-sm flex items-center gap-3">
                             <div class="bill-drag-handle w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" 
@@ -223,7 +223,7 @@
                 <div class="pt-5 border-t border-gray-100">
                     <h3 class="font-black text-gray-700 text-sm px-2 mb-3 uppercase tracking-widest">Memo / Links</h3>
                     <div v-if="travelNotes && travelNotes.length > 0">
-                        <draggable v-model="travelNotes" item-key="id" :delay="150" :touch-start-threshold="10" @end="sync" class="space-y-2.5">
+                        <draggable v-model="travelNotes" item-key="id" :delay="400" :touch-start-threshold="12" @end="sync" class="space-y-2.5">
                             <template #item="{element, index}">
                                 <div class="memo-item shadow-sm">
                                     <div @click="openNoteEdit(index)" class="cursor-pointer pr-6">
